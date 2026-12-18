@@ -11,23 +11,41 @@ description: "This page contains instructions for running QRL 2.0 RC1 on Windows
 
 All commands on this page are run in Command Prompt from your QRL 2.0 directory (`qrl-rc1`), where you built `gqrl.exe` and `beacon-chain.exe` in the [Install](/release-candidate/install/windows) guide. They use Command Prompt syntax (`^` to continue a line, `set` and `%PUBLIC_IP%`), which doesn't work in PowerShell.
 
+## Choose how to sync
+
+For a new node, use **snap sync** in `gqrl.exe` and **checkpoint sync** in `beacon-chain.exe`. The execution client downloads a snapshot of the network state. The beacon node starts from a recent finalized checkpoint supplied by a synced RC1 beacon node you trust.
+
+Use the base URL of a trusted RC1 Beacon API that serves the genesis state, finalized state and corresponding block in SSZ format. If you run your own source node, enable `--enable-debug-rpc-endpoints` on that node and restrict access to its API. An execution JSON-RPC URL won't work.
+
+If you don't have a trusted RC1 beacon URL or prefer to verify the chain from genesis, download `genesis.ssz` in the next step and select **Full sync** for both clients. This takes longer.
+
+Checkpoint sync requires a fresh beacon database. If you're restarting an existing node, keep using its original commands.
+
 ## Download the network files
 
-Download the RC1 `genesis.json`, `genesis.ssz` and `config.yaml` files from the [go-qrl-metadata repository](https://github.com/theQRL/go-qrl-metadata/tree/main/testnet/rc1):
+Both sync methods need `genesis.json` and `config.yaml` from the [RC1 network files](https://github.com/theQRL/go-qrl-metadata/tree/main/testnet/rc1).
 
 ```cmd
 curl.exe -fLO https://raw.githubusercontent.com/theQRL/go-qrl-metadata/refs/heads/main/testnet/rc1/genesis.json
-curl.exe -fLO https://raw.githubusercontent.com/theQRL/go-qrl-metadata/refs/heads/main/testnet/rc1/genesis.ssz
 curl.exe -fLO https://raw.githubusercontent.com/theQRL/go-qrl-metadata/refs/heads/main/testnet/rc1/config.yaml
 ```
 
 | File | Used by | Contents |
 | --- | --- | --- |
 | `genesis.json` | `gqrl` | Execution layer genesis block |
-| `genesis.ssz` | `beacon-chain` | Consensus layer genesis state |
 | `config.yaml` | `beacon-chain`, `validator` | Consensus layer network configuration |
 
-Check that all three files are there with `dir genesis.json genesis.ssz config.yaml`. If a download fails, `curl.exe -f` prints an error and saves no file.
+Check that both files are there with `dir genesis.json config.yaml`. If a download fails, `curl.exe -f` prints an error and saves no file.
+
+::: details Full sync only — download genesis.ssz
+
+Download the RC1 genesis state for `beacon-chain.exe` in the same directory.
+
+```cmd
+curl.exe -fLO https://raw.githubusercontent.com/theQRL/go-qrl-metadata/refs/heads/main/testnet/rc1/genesis.ssz
+```
+
+:::
 
 ## Find your public IP address
 
@@ -56,45 +74,56 @@ You only need to do this once. It ends with `Successfully wrote genesis state`.
 
 ## Run the Execution Engine (gqrl)
 
-```cmd
+::: code-group
+
+```cmd [Snap sync (default)]
+gqrl.exe ^
+  --datadir=gqrldata ^
+  --networkid=32382 ^
+  --syncmode=snap ^
+<!--@include: ./windows-flags.txt#gqrl-->
+```
+
+```cmd [Full sync]
 gqrl.exe ^
   --datadir=gqrldata ^
   --networkid=32382 ^
   --syncmode=full ^
-  --bootnodes="qnode://4469aa113e5fed1360b3aa9f315abec090437671c95331d38c46bcbff9bc52302cf06b2a42c4454e631275591513c42fe339190b981f2f5690b4734df6915461@18.169.51.164:30303,qnode://7b288b6da35645e77ab2347e7c5fa51f476842759bca7b89eacc700ea43870bb1959578a954c4e7e23f73a1167aa2ab93ae31912e17f61c530004ca9c2f13204@18.132.18.181:30303,qnode://169af89c2dd818bd24930fdcbf7e9c608740d818328ec3b63175166d5b0445a0a96feed677315c77fb5c8f88a7a9461ba44d6283669a8aafed0bc464d877e7a6@3.8.147.97:30303" ^
-  --nat=extip:%PUBLIC_IP% ^
-  --authrpc.addr=127.0.0.1 ^
-  --authrpc.port=8551 ^
-  --authrpc.jwtsecret=jwt.hex ^
-  --http ^
-  --http.addr=127.0.0.1 ^
-  --http.port=8545 ^
-  --http.api=qrl,net
+<!--@include: ./windows-flags.txt#gqrl-->
 ```
+
+:::
 
 On its first start, `gqrl.exe` creates `jwt.hex`, the secret `beacon-chain.exe` uses to authenticate to it. Start `gqrl.exe` first, and wait until `jwt.hex` is in your `qrl-rc1` folder (about 10 seconds) before you start `beacon-chain.exe`.
 
 ## Run the Consensus Engine (Beacon Chain)
 
-In a second Command Prompt window, from the same directory:
+In a second Command Prompt window, return to the same directory and set `PUBLIC_IP` again.
 
-```cmd
+- **Checkpoint sync** — Replace `<RC1_BEACON_URL>` with the base URL of your trusted RC1 beacon node. Qrysm also downloads the genesis state from this URL.
+- **Full sync** — Select this tab if you started `gqrl.exe` in full sync mode. Check that `genesis.ssz` is in the [same directory](#download-the-network-files).
+
+::: code-group
+
+```cmd [Checkpoint sync (default)]
+beacon-chain.exe ^
+  --accept-terms-of-use ^
+  --datadir=beacondata ^
+  --checkpoint-sync-url="<RC1_BEACON_URL>" ^
+<!--@include: ./windows-flags.txt#beacon-->
+```
+
+```cmd [Full sync]
 beacon-chain.exe ^
   --accept-terms-of-use ^
   --datadir=beacondata ^
   --genesis-state=genesis.ssz ^
-  --chain-config-file=config.yaml ^
-  --execution-endpoint=http://127.0.0.1:8551 ^
-  --jwt-secret=jwt.hex ^
-  --p2p-host-ip=%PUBLIC_IP% ^
-  --bootstrap-node="qnr:-Iu4QO-ibmPcDAPvPFU68lJt_s9o8_36o8EMOwZRpZ8d4G8uEPrGAe8qzvdfrDVir5RMn4U1nE3UXek3lFC3bAnfW1aAgmlkgnY0gmlwhBKpM6SJc2VjcDI1NmsxoQMKhWp1vn1JXfDOufi9BZtAFHva6NKY-0xAI5UwljvrFoN0Y3CCMsiDdWRwgi7g" ^
-  --bootstrap-node="qnr:-Iu4QK85zujUqjYmlaXwylzsxIDlYLwyae_z8BThecK5DZ4RKP9Wri7ZNvOnmJUHZtF0SgJYdWS4ZkeGOtz7rXSCMzaAgmlkgnY0gmlwhBKEErWJc2VjcDI1NmsxoQOl9esw2nR6BPbcn2hGH4lYbbt_8jnqZtCmqUYZi_PprYN0Y3CCMsiDdWRwgi7g" ^
-  --bootstrap-node="qnr:-Iu4QHzYM6emKiDr9HmtKGgIY46xxupBbKVUNr0EVlHW5HhTf4z3NwXinPvLykZskfqmgp-OLTfoQZR55Pu685Nsav2AgmlkgnY0gmlwhAMIk2GJc2VjcDI1NmsxoQNNH9YaKLsBOpQcTG3zxTJO7r6O6vtP6I2OTRM1QlT7fYN0Y3CCMsiDdWRwgi7g" ^
-  --peer="qnr:-Iu4QO-ibmPcDAPvPFU68lJt_s9o8_36o8EMOwZRpZ8d4G8uEPrGAe8qzvdfrDVir5RMn4U1nE3UXek3lFC3bAnfW1aAgmlkgnY0gmlwhBKpM6SJc2VjcDI1NmsxoQMKhWp1vn1JXfDOufi9BZtAFHva6NKY-0xAI5UwljvrFoN0Y3CCMsiDdWRwgi7g" ^
-  --peer="qnr:-Iu4QK85zujUqjYmlaXwylzsxIDlYLwyae_z8BThecK5DZ4RKP9Wri7ZNvOnmJUHZtF0SgJYdWS4ZkeGOtz7rXSCMzaAgmlkgnY0gmlwhBKEErWJc2VjcDI1NmsxoQOl9esw2nR6BPbcn2hGH4lYbbt_8jnqZtCmqUYZi_PprYN0Y3CCMsiDdWRwgi7g" ^
-  --peer="qnr:-Iu4QHzYM6emKiDr9HmtKGgIY46xxupBbKVUNr0EVlHW5HhTf4z3NwXinPvLykZskfqmgp-OLTfoQZR55Pu685Nsav2AgmlkgnY0gmlwhAMIk2GJc2VjcDI1NmsxoQNNH9YaKLsBOpQcTG3zxTJO7r6O6vtP6I2OTRM1QlT7fYN0Y3CCMsiDdWRwgi7g" ^
-  --min-sync-peers=1
+<!--@include: ./windows-flags.txt#beacon-->
 ```
+
+:::
+
+On the first checkpoint sync, look for `Downloaded checkpoint sync state and block.` in the beacon log. Verify the logged `block_root` for that `block_slot` against an independent, trusted RC1 source. Both clients still need to catch up. [Check their sync status](/release-candidate/usage/checking-status) before starting a validator.
 
 ::: info TIP
 You might want to save these to different `.bat` files for easier reference (ie `1-gqrl.bat`, `2-beacon.bat`). At the top of each file, go to your `qrl-rc1` folder and look up your IP address. In a `.bat` file, write `%%i` where the command prompt uses `%i`:
@@ -147,7 +176,7 @@ When you start a new node, some messages look like problems but are normal:
 
 `beacon-chain.exe` also warns that no fee recipient is set and that its gRPC connection is insecure. Neither matters unless you run a [validator](/release-candidate/staking/running-validator).
 
-If the beacon chain syncs very slowly (a few dozen slots a minute; [Checking Status](/release-candidate/usage/checking-status) shows how to see its head slot), stop both programs with **Ctrl+C**, `beacon-chain.exe` first, and start them again in the usual order to connect to a fresh set of peers. In testing, a restart took the sync from about 25 to several hundred slots a minute.
+If the beacon chain syncs very slowly during full sync (a few dozen slots a minute; [Checking Status](/release-candidate/usage/checking-status) shows how to see its head slot), stop both programs with **Ctrl+C**, `beacon-chain.exe` first, and start them again in the usual order to connect to a fresh set of peers. In testing, a restart took the sync from about 25 to several hundred slots a minute.
 
 ## Network ports
 

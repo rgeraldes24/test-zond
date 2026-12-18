@@ -1,0 +1,25 @@
+#region gqrl
+  --bootnodes="qnode://4469aa113e5fed1360b3aa9f315abec090437671c95331d38c46bcbff9bc52302cf06b2a42c4454e631275591513c42fe339190b981f2f5690b4734df6915461@18.169.51.164:30303,qnode://7b288b6da35645e77ab2347e7c5fa51f476842759bca7b89eacc700ea43870bb1959578a954c4e7e23f73a1167aa2ab93ae31912e17f61c530004ca9c2f13204@18.132.18.181:30303,qnode://169af89c2dd818bd24930fdcbf7e9c608740d818328ec3b63175166d5b0445a0a96feed677315c77fb5c8f88a7a9461ba44d6283669a8aafed0bc464d877e7a6@3.8.147.97:30303" \
+  --nat=extip:$PUBLIC_IP \
+  --authrpc.addr=127.0.0.1 \
+  --authrpc.port=8551 \
+  --authrpc.jwtsecret=jwt.hex \
+  --http \
+  --http.addr=127.0.0.1 \
+  --http.port=8545 \
+  --http.api=qrl,net
+#endregion gqrl
+
+#region beacon
+  --chain-config-file=config.yaml \
+  --execution-endpoint=http://127.0.0.1:8551 \
+  --jwt-secret=jwt.hex \
+  --p2p-host-ip=$PUBLIC_IP \
+  --bootstrap-node="qnr:-Iu4QO-ibmPcDAPvPFU68lJt_s9o8_36o8EMOwZRpZ8d4G8uEPrGAe8qzvdfrDVir5RMn4U1nE3UXek3lFC3bAnfW1aAgmlkgnY0gmlwhBKpM6SJc2VjcDI1NmsxoQMKhWp1vn1JXfDOufi9BZtAFHva6NKY-0xAI5UwljvrFoN0Y3CCMsiDdWRwgi7g" \
+  --bootstrap-node="qnr:-Iu4QK85zujUqjYmlaXwylzsxIDlYLwyae_z8BThecK5DZ4RKP9Wri7ZNvOnmJUHZtF0SgJYdWS4ZkeGOtz7rXSCMzaAgmlkgnY0gmlwhBKEErWJc2VjcDI1NmsxoQOl9esw2nR6BPbcn2hGH4lYbbt_8jnqZtCmqUYZi_PprYN0Y3CCMsiDdWRwgi7g" \
+  --bootstrap-node="qnr:-Iu4QHzYM6emKiDr9HmtKGgIY46xxupBbKVUNr0EVlHW5HhTf4z3NwXinPvLykZskfqmgp-OLTfoQZR55Pu685Nsav2AgmlkgnY0gmlwhAMIk2GJc2VjcDI1NmsxoQNNH9YaKLsBOpQcTG3zxTJO7r6O6vtP6I2OTRM1QlT7fYN0Y3CCMsiDdWRwgi7g" \
+  --peer="qnr:-Iu4QO-ibmPcDAPvPFU68lJt_s9o8_36o8EMOwZRpZ8d4G8uEPrGAe8qzvdfrDVir5RMn4U1nE3UXek3lFC3bAnfW1aAgmlkgnY0gmlwhBKpM6SJc2VjcDI1NmsxoQMKhWp1vn1JXfDOufi9BZtAFHva6NKY-0xAI5UwljvrFoN0Y3CCMsiDdWRwgi7g" \
+  --peer="qnr:-Iu4QK85zujUqjYmlaXwylzsxIDlYLwyae_z8BThecK5DZ4RKP9Wri7ZNvOnmJUHZtF0SgJYdWS4ZkeGOtz7rXSCMzaAgmlkgnY0gmlwhBKEErWJc2VjcDI1NmsxoQOl9esw2nR6BPbcn2hGH4lYbbt_8jnqZtCmqUYZi_PprYN0Y3CCMsiDdWRwgi7g" \
+  --peer="qnr:-Iu4QHzYM6emKiDr9HmtKGgIY46xxupBbKVUNr0EVlHW5HhTf4z3NwXinPvLykZskfqmgp-OLTfoQZR55Pu685Nsav2AgmlkgnY0gmlwhAMIk2GJc2VjcDI1NmsxoQNNH9YaKLsBOpQcTG3zxTJO7r6O6vtP6I2OTRM1QlT7fYN0Y3CCMsiDdWRwgi7g" \
+  --min-sync-peers=1
+#endregion beacon
